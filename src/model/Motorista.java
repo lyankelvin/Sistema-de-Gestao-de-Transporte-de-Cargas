@@ -14,6 +14,9 @@ public class Motorista extends Pessoa {
     public Motorista(int id, String nome, String documento, String email, String telefone,
                      String cnh, CategoriaCnh categoriaCnh, LocalDate validadeCnh, boolean disponivel) {
         super(id, nome, documento, email, telefone);
+        if (categoriaCnh == null) {
+            throw new RegraNegocioException("Categoria da CNH do motorista não informada.");
+        }
         this.cnh = cnh;
         this.categoriaCnh = categoriaCnh;
         this.validadeCnh = validadeCnh;
@@ -26,10 +29,15 @@ public class Motorista extends Pessoa {
     }
 
     public boolean possuiHabilitacaoValida() {
-        return validadeCnh != null && !validadeCnh.isBefore(LocalDate.now());
+        return cnh != null && !cnh.trim().isEmpty()
+                && validadeCnh != null
+                && !validadeCnh.isBefore(LocalDate.now());
     }
 
     public boolean habilitadoPara(Veiculo veiculo) {
+        if (veiculo == null) {
+            throw new RegraNegocioException("Veículo não informado para validar a habilitação.");
+        }
         return possuiHabilitacaoValida()
                 && categoriaCnh.ordinal() >= veiculo.getCategoriaCnhExigida().ordinal();
     }

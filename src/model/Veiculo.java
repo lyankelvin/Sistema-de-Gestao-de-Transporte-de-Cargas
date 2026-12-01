@@ -36,6 +36,9 @@ public abstract class Veiculo {
     }
 
     public boolean suportaCarga(Carga carga) {
+        if (carga == null) {
+            throw new RegraNegocioException("Carga não informada para verificar compatibilidade.");
+        }
         boolean tipoCompativel = carga.getTipo() != TipoCarga.REFRIGERADA || suportaRefrigeracao();
         return tipoCompativel && validarCapacidade(carga.getPesoKg(), carga.getVolumeM3());
     }

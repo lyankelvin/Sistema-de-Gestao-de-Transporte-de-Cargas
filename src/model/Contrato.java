@@ -16,6 +16,9 @@ public class Contrato {
 
     /** Novo contrato gerado a partir de uma cotação já gravada (relação 1 para 1). */
     public Contrato(Cotacao cotacao) {
+        if (cotacao == null) {
+            throw new RegraNegocioException("Cotação não informada para criar o contrato.");
+        }
         this.id = 0;
         this.numero = String.format("CT-%05d", cotacao.getId());
         this.cotacao = cotacao;
@@ -25,6 +28,9 @@ public class Contrato {
     /** Contrato reconstruído a partir do banco. */
     public Contrato(int id, String numero, Cotacao cotacao, LocalDateTime dataContratacao,
                     BigDecimal valorAcordado, StatusContrato status) {
+        if (cotacao == null) {
+            throw new RegraNegocioException("Cotação não informada para reconstruir o contrato.");
+        }
         this.id = id;
         this.numero = numero;
         this.cotacao = cotacao;
@@ -34,6 +40,9 @@ public class Contrato {
     }
 
     public void confirmar() {
+        if (status != null || cotacao.getStatus() != StatusCotacao.ACEITA) {
+            throw new RegraNegocioException("O contrato só pode ser confirmado uma vez e após aceitar a cotação.");
+        }
         this.dataContratacao = LocalDateTime.now().withNano(0);
         this.status = StatusContrato.ATIVO;
     }

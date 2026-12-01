@@ -78,19 +78,19 @@ Na raiz do projeto.
 Linux / macOS:
 ```bash
 mkdir -p out
-javac -encoding UTF-8 -d out $(find src -name "*.java")
+javac -encoding UTF-8 -d out $(find src -path 'src/test' -prune -o -name "*.java" -print)
 ```
 
 Windows (PowerShell):
 ```powershell
 mkdir out
-javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
+javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java | Where-Object { $_.FullName -notlike '*\src\test\*' }).FullName
 ```
 
 Windows (cmd):
 ```bat
 mkdir out
-dir /s /b src\*.java > fontes.txt
+dir /s /b src\*.java | findstr /v /i "\\src\\test\\" > fontes.txt
 javac -encoding UTF-8 -d out @fontes.txt
 ```
 
