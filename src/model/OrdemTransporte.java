@@ -19,6 +19,12 @@ public class OrdemTransporte {
     private StatusOrdemTransporte status;
 
     public OrdemTransporte(String numero, Contrato contrato) {
+        if (numero == null || numero.trim().isEmpty()) {
+            throw new RegraNegocioException("Número da ordem de transporte não informado.");
+        }
+        if (contrato == null) {
+            throw new RegraNegocioException("Contrato não informado para criar a ordem de transporte.");
+        }
         this.numero = numero;
         this.contrato = contrato;
     }
@@ -26,6 +32,12 @@ public class OrdemTransporte {
     /** Ordem reconstruída a partir do banco (sem alocação: só ordens planejadas são consultadas). */
     public OrdemTransporte(int id, String numero, Contrato contrato, LocalDate dataPlanejada,
                            LocalDateTime previsaoChegada, Rota rota, StatusOrdemTransporte status) {
+        if (numero == null || numero.trim().isEmpty()) {
+            throw new RegraNegocioException("Número da ordem de transporte não informado.");
+        }
+        if (contrato == null) {
+            throw new RegraNegocioException("Contrato não informado para reconstruir a ordem de transporte.");
+        }
         this.id = id;
         this.numero = numero;
         this.contrato = contrato;
@@ -37,8 +49,14 @@ public class OrdemTransporte {
 
     /** Define rota, data de saída e previsão de chegada com base na solicitação contratada. */
     public void planejar() {
+        if (contrato.getStatus() != StatusContrato.ATIVO) {
+            throw new RegraNegocioException("Somente contratos ativos podem ter a operação planejada.");
+        }
         Cotacao cotacao = contrato.getCotacao();
         SolicitacaoTransporte solicitacao = cotacao.getSolicitacao();
+        if (!solicitacao.validarDados()) {
+            throw new RegraNegocioException("Não é possível planejar a ordem: solicitação contém dados inválidos.");
+        }
         this.rota = new Rota(solicitacao.getOrigem(), solicitacao.getDestino(), cotacao.getDistanciaKm());
         this.dataPlanejada = solicitacao.getDataColetaDesejada();
         this.previsaoChegada = calcularPrevisaoChegada();
@@ -52,6 +70,9 @@ public class OrdemTransporte {
     public void alocarRecursos(Alocacao nova) {
         if (status != StatusOrdemTransporte.PLANEJADA) {
             throw new RegraNegocioException("A ordem " + numero + " não está aguardando alocação.");
+        }
+        if (nova == null) {
+            throw new RegraNegocioException("Alocação não informada para a ordem " + numero + ".");
         }
         Veiculo veiculo = nova.getVeiculo();
         Motorista motorista = nova.getMotorista();

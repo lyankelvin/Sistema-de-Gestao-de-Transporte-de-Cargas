@@ -13,6 +13,12 @@ public class Alocacao {
     private boolean ativa;
 
     public Alocacao(Veiculo veiculo, Motorista motorista) {
+        if (veiculo == null) {
+            throw new RegraNegocioException("Veículo não informado para a alocação.");
+        }
+        if (motorista == null) {
+            throw new RegraNegocioException("Motorista não informado para a alocação.");
+        }
         this.veiculo = veiculo;
         this.motorista = motorista;
     }
@@ -22,8 +28,18 @@ public class Alocacao {
     }
 
     public void confirmar() {
-        if (!validar()) {
-            throw new RegraNegocioException("Alocação inválida: veículo ou motorista não atende aos requisitos.");
+        if (!veiculo.estaDisponivel()) {
+            throw new RegraNegocioException("Veículo " + veiculo.getPlaca() + " não está disponível.");
+        }
+        if (!motorista.estaDisponivel()) {
+            throw new RegraNegocioException("Motorista " + motorista.getNome() + " não está disponível.");
+        }
+        if (!motorista.possuiHabilitacaoValida()) {
+            throw new RegraNegocioException("Motorista " + motorista.getNome() + " não possui CNH válida.");
+        }
+        if (!motorista.habilitadoPara(veiculo)) {
+            throw new RegraNegocioException("Motorista " + motorista.getNome()
+                    + " não possui categoria de CNH compatível com o veículo " + veiculo.getPlaca() + ".");
         }
         veiculo.alocar();
         motorista.ocupar();

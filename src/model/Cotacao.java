@@ -24,7 +24,13 @@ public final class Cotacao {
 
     /** Nova cotação: calcula o valor com a estratégia informada e vale por 7 dias. */
     public Cotacao(SolicitacaoTransporte solicitacao, EstrategiaPrecificacao estrategia, double distanciaKm) {
-        if (distanciaKm <= 0) {
+        if (solicitacao == null) {
+            throw new RegraNegocioException("Solicitação não informada para gerar a cotação.");
+        }
+        if (estrategia == null) {
+            throw new RegraNegocioException("Estratégia de precificação não informada.");
+        }
+        if (!Double.isFinite(distanciaKm) || distanciaKm <= 0) {
             throw new RegraNegocioException("Distância deve ser maior que zero.");
         }
         this.id = 0;
@@ -41,6 +47,18 @@ public final class Cotacao {
     public Cotacao(int id, SolicitacaoTransporte solicitacao, EstrategiaPrecificacao estrategia,
                    LocalDateTime dataCotacao, LocalDate validade, double distanciaKm,
                    int prazoEstimadoDias, BigDecimal valorFrete, StatusCotacao status) {
+        if (solicitacao == null) {
+            throw new RegraNegocioException("Solicitação não informada para reconstruir a cotação.");
+        }
+        if (estrategia == null) {
+            throw new RegraNegocioException("Estratégia de precificação não informada.");
+        }
+        if (dataCotacao == null || validade == null || valorFrete == null || status == null) {
+            throw new RegraNegocioException("Dados obrigatórios da cotação estão incompletos.");
+        }
+        if (!Double.isFinite(distanciaKm) || distanciaKm <= 0 || prazoEstimadoDias <= 0) {
+            throw new RegraNegocioException("Distância e prazo estimado da cotação devem ser válidos.");
+        }
         this.id = id;
         this.solicitacao = solicitacao;
         this.estrategia = estrategia;
@@ -53,6 +71,9 @@ public final class Cotacao {
     }
 
     public void definirEstrategia(EstrategiaPrecificacao estrategia) {
+        if (estrategia == null) {
+            throw new RegraNegocioException("Estratégia de precificação não informada.");
+        }
         this.estrategia = estrategia;
         calcularValor();
     }
@@ -63,12 +84,17 @@ public final class Cotacao {
     }
 
     public boolean estaValida() {
-        return status == StatusCotacao.PENDENTE && !validade.isBefore(LocalDate.now());
+        return status == StatusCotacao.PENDENTE
+                && validade != null
+                && !validade.isBefore(LocalDate.now());
     }
 
     public void aceitar() {
-        if (!estaValida()) {
-            throw new RegraNegocioException("Cotação #" + id + " expirada ou já aceita.");
+        if (status != StatusCotacao.PENDENTE) {
+            throw new RegraNegocioException("Cotação #" + id + " não está pendente para aceitação.");
+        }
+        if (validade == null || validade.isBefore(LocalDate.now())) {
+            throw new RegraNegocioException("Cotação #" + id + " expirada.");
         }
         this.status = StatusCotacao.ACEITA;
     }

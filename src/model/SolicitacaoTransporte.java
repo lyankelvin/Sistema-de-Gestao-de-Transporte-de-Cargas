@@ -54,6 +54,7 @@ public class SolicitacaoTransporte {
         if (carga == null || vazio(carga.getDescricao())) {
             erros.add("Descrição da carga é obrigatória.");
         } else {
+            if (carga.getTipo() == null) erros.add("Tipo da carga é obrigatório.");
             if (carga.getPesoKg() <= 0) erros.add("Peso da carga deve ser maior que zero.");
             if (carga.getVolumeM3() <= 0) erros.add("Volume da carga deve ser maior que zero.");
         }
@@ -81,12 +82,20 @@ public class SolicitacaoTransporte {
         if (status == StatusSolicitacao.CONTRATADA) {
             throw new RegraNegocioException("Solicitação já contratada.");
         }
+        List<String> erros = getErrosValidacao();
+        if (!erros.isEmpty()) {
+            throw new RegraNegocioException("Não é possível cotar a solicitação: "
+                    + String.join(" ", erros));
+        }
         Cotacao cotacao = new Cotacao(this, estrategia, distanciaKm);
         this.status = StatusSolicitacao.COTADA;
         return cotacao;
     }
 
     public void marcarComoContratada() {
+        if (status != StatusSolicitacao.COTADA) {
+            throw new RegraNegocioException("A solicitação precisa ter uma cotação antes da contratação.");
+        }
         this.status = StatusSolicitacao.CONTRATADA;
     }
 
